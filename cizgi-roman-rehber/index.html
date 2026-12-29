@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Çizgi Roman Çevirici</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#c9dfe8">
+  <meta name="apple-mobile-web-app-title" content="Çizgi Roman">
+  <!-- Site yalnızca kendisiyle ve Gemini ile konuşabilir; anahtar başka yere gidemez. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.png">
+  <link rel="apple-touch-icon" href="ikon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="library">
+    <header class="masthead">
+      <h1>Çizgi Roman Çevirici</h1>
+      <nav>
+        <a class="button" href="rehber.html">Okuma rehberi</a>
+        <button id="open-settings">Ayarlar</button>
+      </nav>
+    </header>
+    <p id="key-notice" class="caption" hidden>
+      Çeviri için Gemini anahtarın gerekiyor. <button class="link" id="notice-settings">Anahtarı gir</button>
+    </p>
+    <ul id="shelf"></ul>
+    <input type="file" id="file-input" hidden>
+  </section>
+
+  <section id="reader" hidden>
+    <header class="bar" id="top-bar">
+      <button id="back" aria-label="Kitaplığa dön">‹ Kitaplık</button>
+      <h2 id="book-title"></h2>
+      <button id="toggle" aria-pressed="true">Türkçe</button>
+      <button id="edit" aria-pressed="false">Baloncuk düzelt</button>
+      <button id="open-story">Hikâye kartı</button>
+      <div class="menu">
+        <button id="menu-button" aria-haspopup="true" aria-expanded="false">Kitap ▾</button>
+        <div id="menu" hidden>
+          <button data-do="all">Tüm kitabı çevir</button>
+          <button data-do="page">Bu sayfayı yeniden çevir</button>
+          <button data-do="redo">Tüm kitabı yeniden çevir</button>
+          <button data-do="pdf">PDF olarak kaydet</button>
+          <button data-do="package">Başka cihaza taşı</button>
+          <button data-do="delete" class="danger">Kitabı sil</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="stage" tabindex="-1">
+      <div id="page"><canvas id="canvas"></canvas><div id="boxes"></div></div>
+    </div>
+
+    <p id="status" class="caption" role="status" hidden><span id="status-text"></span><button class="link" id="status-action" hidden></button></p>
+
+    <footer class="bar" id="bottom-bar">
+      <button id="prev" aria-label="Önceki sayfa">‹</button>
+      <input type="range" id="slider" min="1" value="1" aria-label="Sayfa">
+      <button id="next" aria-label="Sonraki sayfa">›</button>
+      <output id="counter"></output>
+      <button id="zoom-out" aria-label="Küçült">−</button>
+      <button id="zoom-in" aria-label="Büyüt">+</button>
+      <button id="fit">Genişliğe sığdır</button>
+    </footer>
+  </section>
+
+  <dialog id="settings-dialog">
+    <form method="dialog">
+      <h2>Ayarlar</h2>
+      <label for="key-input">Gemini API anahtarı</label>
+      <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="hint">Yalnızca bu tarayıcıda saklanır ve sadece Gemini'ye gönderilir. Ortak kullanılan bir bilgisayara girme.</p>
+      <label for="model-input">Model</label>
+      <input id="model-input" list="models" autocapitalize="off" spellcheck="false">
+      <datalist id="models">
+        <option value="gemini-3.5-flash-lite">En ucuzu</option>
+        <option value="gemini-3.6-flash">Daha güçlü, daha pahalı</option>
+      </datalist>
+      <p id="key-result" class="hint" role="status"></p>
+      <div class="actions">
+        <button type="button" id="forget-key">Anahtarı sil</button>
+        <button value="cancel">Vazgeç</button>
+        <button type="button" class="primary" id="save-settings">Kaydet ve dene</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="story-dialog" class="wide">
+    <form method="dialog">
+      <h2>Hikâye kartı</h2>
+      <p class="hint">Gemini her sayfayı çevirirken bu karta bakar. Kart kitabın ilerisini de bildiği için sürprizleri ele verebilir.</p>
+      <label for="story-notes">Özel isteklerin</label>
+      <textarea id="story-notes" placeholder="Örnek: Küfürleri yumuşatma. Espriler günlük Türkçeyle olsun."></textarea>
+      <label for="story-address">Kim kime nasıl hitap eder</label>
+      <p class="hint">Her satıra bir ilişki. Konuşan → Dinleyen: sen ya da siz</p>
+      <textarea id="story-address" class="tall"></textarea>
+      <label for="story-characters">Karakterler ve konuşma tarzları</label>
+      <p class="hint">Her satıra bir karakter. Ad: konuşma tarzı</p>
+      <textarea id="story-characters" class="tall"></textarea>
+      <label for="story-terms">Terimler</label>
+      <p class="hint">Her satıra bir terim. Orijinal = Türkçe</p>
+      <textarea id="story-terms" class="tall"></textarea>
+      <label for="story-style">Tür ve ton</label>
+      <textarea id="story-style"></textarea>
+      <label for="story-rtl">Okuma yönü</label>
+      <select id="story-rtl">
+        <option value="false">Soldan sağa</option>
+        <option value="true">Sağdan sola (manga)</option>
+      </select>
+      <details>
+        <summary>Hikâyenin özetini göster (spoiler)</summary>
+        <textarea id="story-summary" class="tall" aria-label="Hikâyenin özeti"></textarea>
+      </details>
+      <div class="actions">
+        <button type="button" id="rebuild-story">Kartı baştan hazırla</button>
+        <button value="cancel">Vazgeç</button>
+        <button type="button" class="primary" id="save-story">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bubble-dialog">
+    <form method="dialog">
+      <h2>Baloncuğu düzelt</h2>
+      <p id="bubble-original" class="original"></p>
+      <label for="bubble-text">Türkçesi</label>
+      <textarea id="bubble-text"></textarea>
+      <div class="actions">
+        <button value="cancel">Vazgeç</button>
+        <button type="button" class="primary" id="save-bubble">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask-dialog">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <p id="ask-text"></p>
+      <div class="actions">
+        <button value="cancel" id="ask-cancel">Vazgeç</button>
+        <button value="ok" class="primary" id="ask-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="busy" hidden role="status"><p class="caption" id="busy-text"></p></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
