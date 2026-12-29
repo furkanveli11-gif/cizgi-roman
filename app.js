@@ -264,6 +264,28 @@ $("zoom-in").onclick = () => setZoom(zoom + 0.25);
 $("zoom-out").onclick = () => setZoom(zoom - 0.25);
 $("fit").onclick = () => { fitWidth = !fitWidth; zoom = 1; layout(); updateButtons(); $("stage").scrollTo(0, 0); };
 $("back").onclick = showLibrary;
+
+// Sayfa sayacına dokununca numara yazarak gidilir.
+const counter = Object.assign(document.createElement("button"), { id: "counter", title: "Sayfaya git" });
+$("counter").replaceWith(counter);
+counter.onclick = askPage;
+
+async function askPage() {
+  const input = Object.assign(document.createElement("input"), { inputMode: "numeric", autocomplete: "off", value: "" });
+  input.setAttribute("aria-label", "Sayfa numarası");
+  input.onkeydown = e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    $("ask-ok").click();
+  };
+  const answer = ask("Sayfaya git", `1 ile ${book.total} arasında bir numara yaz.`, "Git");
+  $("ask-text").after(input);
+  input.focus();
+  const ok = await answer;
+  input.remove();
+  const n = parseInt(input.value, 10);
+  if (ok && n) openPage(n); // sınır dışındaki numara en yakın sayfaya gider
+}
 $("toggle").onclick = toggleLanguage;
 $("edit").onclick = () => setEditing(!editing);
 
@@ -306,6 +328,7 @@ addEventListener("keydown", e => {
   if (e.key === forward || e.key === "PageDown") turn(1);
   else if (e.key === back || e.key === "PageUp") turn(-1);
   else if (e.key.toLowerCase() === "o") toggleLanguage();
+  else if (e.key.toLowerCase() === "g") askPage();
   else if (e.key.toLowerCase() === "f") $("reader").classList.toggle("clean");
   else if (e.key === "+") setZoom(zoom + 0.25);
   else if (e.key === "-") setZoom(zoom - 0.25);

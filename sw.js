@@ -1,7 +1,7 @@
 // Siteyi internetsiz de açar. Gemini istekleri buradan geçmez.
-const CACHE = "cizgi-roman-2";
+const CACHE = "cizgi-roman-3";
 const FILES = [
-  "./", "index.html", "style.css", "manifest.webmanifest", "ikon.png",
+  "./", "index.html", "rehber.html", "rehber.js", "style.css", "manifest.webmanifest", "ikon.png",
   "app.js", "books.js", "db.js", "draw.js", "gemini.js", "story.js", "rar-worker.js",
   "pdf.min.mjs", "pdf.worker.min.mjs", "pdf-lib.mjs", "jszip.mjs", "unrar.mjs", "unrar.wasm",
   "comic-relief-latin-700-normal.woff2", "comic-relief-latin-ext-700-normal.woff2",
