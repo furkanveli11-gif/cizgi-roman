@@ -6,40 +6,84 @@
   <title>Çizgi Roman Çevirici</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#c9dfe8">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-title" content="Çizgi Roman">
   <!-- Site yalnızca kendisiyle ve Gemini ile konuşabilir; anahtar başka yere gidemez. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="ikon.png">
   <link rel="apple-touch-icon" href="ikon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-  <section id="library">
+  <svg hidden>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><path d="M4 4h16v13h-8l-5 4v-4H4zM8 9h8M8 13h5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  </svg>
+
+  <main id="library">
     <header class="masthead">
       <h1>Çizgi Roman Çevirici</h1>
       <nav>
-        <a class="button" href="rehber.html">Okuma rehberi</a>
+        <a href="#kitaplik">Kitaplık</a>
+        <a href="#rehber">Okuma rehberi</a>
         <button id="open-settings">Ayarlar</button>
       </nav>
     </header>
+
     <p id="key-notice" class="caption" hidden>
       Çeviri için Gemini anahtarın gerekiyor. <button class="link" id="notice-settings">Anahtarı gir</button>
     </p>
-    <ul id="shelf"></ul>
-    <input type="file" id="file-input" hidden>
-  </section>
+
+    <!-- Çizgi roman sayfası gibi iki kare: solda okuduğun yer, sağda sıradaki seri -->
+    <div class="strip">
+      <section id="resume" class="panel">
+        <div class="frame">
+          <canvas id="resume-page" aria-hidden="true" hidden></canvas>
+          <div class="speech">
+            <p id="resume-note" class="caption"></p>
+            <h2 id="resume-title"></h2>
+            <button id="resume-go" class="primary"></button>
+          </div>
+        </div>
+      </section>
+      <section id="up-next" class="panel">
+        <div class="frame">
+          <p id="next-note"></p>
+          <h2 id="next-title"></h2>
+          <button id="next-done">Okudum</button>
+          <p id="next-count"></p>
+          <div id="next-pips" aria-hidden="true"></div>
+        </div>
+      </section>
+    </div>
+
+    <section id="kitaplik">
+      <h2 class="heading">Kitaplık</h2>
+      <ul id="shelf"></ul>
+      <input type="file" id="file-input" hidden>
+    </section>
+
+    <section id="rehber">
+      <h2 class="heading">Marvel okuma rehberi</h2>
+      <div id="eras"></div>
+    </section>
+  </main>
 
   <section id="reader" hidden>
     <header class="bar" id="top-bar">
-      <button id="back" aria-label="Kitaplığa dön">‹ Kitaplık</button>
+      <button id="back" aria-label="Kitaplığa dön" title="Kitaplığa dön"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
       <h2 id="book-title"></h2>
-      <button id="toggle" aria-pressed="true">Türkçe</button>
-      <button id="edit" aria-pressed="false">Baloncuk düzelt</button>
-      <button id="open-story">Hikâye kartı</button>
+      <button id="toggle" aria-pressed="true" title="Orijinal ile Türkçe arasında geç (O)"><span>Orijinal</span><span>Türkçe</span></button>
+      <button id="edit" aria-pressed="false" title="Baloncuk düzelt"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg><span class="label">Düzelt</span></button>
+      <button id="open-story" title="Hikâye kartı"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span class="label">Hikâye kartı</span></button>
       <div class="menu">
-        <button id="menu-button" aria-haspopup="true" aria-expanded="false">Kitap ▾</button>
+        <button id="menu-button" aria-haspopup="true" aria-expanded="false" title="Kitap menüsü"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg><span class="label">Kitap</span></button>
         <div id="menu" hidden>
           <button data-do="all">Tüm kitabı çevir</button>
           <button data-do="page">Bu sayfayı yeniden çevir</button>
@@ -58,12 +102,12 @@
     <p id="status" class="caption" role="status" hidden><span id="status-text"></span><button class="link" id="status-action" hidden></button></p>
 
     <footer class="bar" id="bottom-bar">
-      <button id="prev" aria-label="Önceki sayfa">‹</button>
+      <button id="prev" aria-label="Önceki sayfa"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
       <input type="range" id="slider" min="1" value="1" aria-label="Sayfa">
-      <button id="next" aria-label="Sonraki sayfa">›</button>
-      <output id="counter"></output>
-      <button id="zoom-out" aria-label="Küçült">−</button>
-      <button id="zoom-in" aria-label="Büyüt">+</button>
+      <button id="next" aria-label="Sonraki sayfa"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button id="counter" title="Sayfaya git (G)"></button>
+      <button id="zoom-out" aria-label="Küçült"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <button id="zoom-in" aria-label="Büyüt"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
       <button id="fit">Genişliğe sığdır</button>
     </footer>
   </section>
@@ -148,6 +192,7 @@
   </dialog>
 
   <div id="busy" hidden role="status"><p class="caption" id="busy-text"></p></div>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="rehber.js?v=4"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>

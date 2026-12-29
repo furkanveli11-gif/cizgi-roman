@@ -1,5 +1,5 @@
 // Siteyi internetsiz de açar. Gemini istekleri buradan geçmez.
-const CACHE = "cizgi-roman-3";
+const CACHE = "cizgi-roman-4";
 const FILES = [
   "./", "index.html", "rehber.html", "rehber.js", "style.css", "manifest.webmanifest", "ikon.png",
   "app.js", "books.js", "db.js", "draw.js", "gemini.js", "story.js", "rar-worker.js",
@@ -8,10 +8,11 @@ const FILES = [
   "barlow-latin-500-normal.woff2", "barlow-latin-ext-500-normal.woff2",
   "barlow-latin-700-normal.woff2", "barlow-latin-ext-700-normal.woff2",
   "barlow-condensed-latin-700-normal.woff2", "barlow-condensed-latin-ext-700-normal.woff2",
+  "barlow-condensed-latin-800-italic.woff2", "barlow-condensed-latin-ext-800-italic.woff2",
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -27,8 +28,9 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request).then(res => {
-      if (res.ok) cache.put(e.request, res.clone());
+    // no-cache: tarayıcının sakladığı eski kopyaya güvenme, sunucuya sor
+    const fresh = fetch(e.request, { cache: "no-cache" }).then(res => {
+      if (res.ok) cache.put(url.origin + url.pathname, res.clone());
       return res;
     });
     if (!saved) return fresh;

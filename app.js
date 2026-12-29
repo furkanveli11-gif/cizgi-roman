@@ -80,9 +80,11 @@ async function showLibrary() {
     const url = URL.createObjectURL(new Blob([b.cover], { type: "image/jpeg" }));
     coverUrls.push(url);
     const cover = Object.assign(document.createElement("img"), { className: "cover", src: url, alt: "" });
+    const meter = span("meter", "");
+    meter.style.setProperty("--done", b.done / b.total);
     const progress = b.done === b.total ? `${b.total} sayfa, tamamı çevrildi`
-      : b.done ? `${b.total} sayfanın ${b.done} tanesi çevrildi` : `${b.total} sayfa`;
-    return shelfItem([cover, span("name", b.title), span("progress", progress)], () => openBook(b.id));
+      : b.done ? `${b.done} / ${b.total} sayfa çevrildi` : `${b.total} sayfa`;
+    return shelfItem([cover, meter, span("name", b.title), span("progress", progress)], () => openBook(b.id));
   });
 
   const add = document.createElement("span");
@@ -90,6 +92,28 @@ async function showLibrary() {
   add.append(Object.assign(document.createElement("strong"), { textContent: "Kitap ekle" }), span("", "PDF, CBZ ya da CBR"));
   items.unshift(shelfItem([add], () => $("file-input").click()));
   $("shelf").replaceChildren(...items);
+  await showResume(list);
+}
+
+/** Büyük karede en son okunan kitabın kaldığın sayfasını gösterir. */
+async function showResume(list) {
+  const last = list.reduce((a, b) => (b.opened ?? b.added) > (a?.opened ?? a?.added ?? 0) ? b : a, null);
+  $("resume").classList.toggle("empty", !last);
+  $("resume-note").textContent = last ? `Kaldığın yer, ${last.lastPage}. sayfa` : "Kitaplığın boş";
+  $("resume-title").textContent = last ? last.title : "Bir çizgi roman ekle, Türkçe oku";
+  $("resume-go").textContent = last ? "Okumaya devam et" : "Kitap ekle";
+  $("resume-go").onclick = () => last ? openBook(last.id) : $("file-input").click();
+
+  const canvas = $("resume-page");
+  canvas.hidden = true;
+  if (!last) return;
+  try {
+    const saved = await books.getPage(last.id, last.lastPage);
+    await drawPage(canvas, await books.pageImage(last.id, last.lastPage), saved?.bubbles);
+    canvas.hidden = false;
+  } catch (err) {
+    console.error(err); // görsel çizilemezse kare desenli zeminle kalır
+  }
 }
 
 function span(className, text) {
@@ -168,7 +192,7 @@ async function openPage(n, { force = false } = {}) {
     page = saved || null;
     await paint(image);
     $("stage").scrollTo(0, 0);
-    books.updateBook(id, b => { b.lastPage = n; });
+    books.updateBook(id, b => { b.lastPage = n; b.opened = Date.now(); });
 
     if (!saved) {
       if (!settings.key) {
@@ -243,7 +267,6 @@ function updateButtons() {
   $("next").disabled = current >= book.total;
   $("zoom-out").disabled = zoom <= 1;
   $("toggle").setAttribute("aria-pressed", String(turkish));
-  $("toggle").textContent = turkish ? "Türkçe" : "Orijinal";
   $("edit").setAttribute("aria-pressed", String(editing));
   $("fit").textContent = fitWidth ? "Sayfayı sığdır" : "Genişliğe sığdır";
   const mine = job?.id === book.id;
@@ -266,9 +289,7 @@ $("fit").onclick = () => { fitWidth = !fitWidth; zoom = 1; layout(); updateButto
 $("back").onclick = showLibrary;
 
 // Sayfa sayacına dokununca numara yazarak gidilir.
-const counter = Object.assign(document.createElement("button"), { id: "counter", title: "Sayfaya git" });
-$("counter").replaceWith(counter);
-counter.onclick = askPage;
+$("counter").onclick = askPage;
 
 async function askPage() {
   const input = Object.assign(document.createElement("input"), { inputMode: "numeric", autocomplete: "off", value: "" });
@@ -625,5 +646,14 @@ $("settings-dialog").addEventListener("keydown", e => {
 
 // --- Başlangıç ---
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-showLibrary().catch(err => tell("Kitaplık açılamadı", `${describe(err)}\nGizli sekmedeysen normal sekmede aç.`));
+if ("serviceWorker" in navigator) {
+  const updating = !!navigator.serviceWorker.controller; // ilk ziyarette yenilemeye gerek yok
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Site güncellenince, okuma ya da çeviri bölünmeyecekse yeni sürümü hemen göster.
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (updating && !book && !job && $("busy").hidden && !document.querySelector("dialog[open]")) location.reload();
+  });
+}
+showLibrary().then(() => {
+  if (location.hash === "#rehber") $("rehber").scrollIntoView();
+}).catch(err => tell("Kitaplık açılamadı", `${describe(err)}\nGizli sekmedeysen normal sekmede aç.`));
