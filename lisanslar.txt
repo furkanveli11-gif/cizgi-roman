@@ -1,0 +1,6 @@
+Bu site şu açık kaynak parçaları kullanır:
+PDF.js (Mozilla) - Apache License 2.0 - https://github.com/mozilla/pdf.js
+JSZip (Stuart Knightley) - MIT - https://github.com/Stuk/jszip
+pdf-lib (Andrew Dillon) - MIT - https://github.com/Hopding/pdf-lib
+node-unrar-js (YuJianrong) - MIT, UnRAR kaynağı (Alexander Roshal) UnRAR lisansıyla - https://github.com/YuJianrong/node-unrar.js
+Comic Relief, Barlow, Barlow Condensed - SIL Open Font License 1.1 - https://fonts.google.com

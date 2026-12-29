@@ -1,0 +1,120 @@
+@font-face { font-family: "Comic Relief"; font-weight: 700; src: url(comic-relief-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: "Comic Relief"; font-weight: 700; src: url(comic-relief-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F; }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(barlow-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212; }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(barlow-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA; }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(barlow-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2212; }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(barlow-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(barlow-condensed-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(barlow-condensed-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA; }
+
+:root {
+  --ink: #17233f;
+  --sky: #c9dfe8;
+  --caption: #ffd84a;   /* anlatıcı kutusu sarısı */
+  --paper: #ffffff;
+  --red: #c4202f;
+  --stage: #30353d;
+  --muted: #4b5870;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 500 17px/1.45 Barlow, system-ui, sans-serif; color: var(--ink); background: var(--sky); }
+h1, h2 { font-family: "Barlow Condensed", Barlow, sans-serif; line-height: 1.1; text-wrap: balance; }
+
+button, select, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 44px; padding: 0 16px;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+button:hover { background: #eef5f8; }
+button.primary { background: var(--ink); color: var(--paper); }
+button.primary:hover { background: #2a3b63; }
+button.danger { color: var(--red); }
+button.link { min-height: 0; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #1f6fd6; outline-offset: 2px; }
+
+/* Çizgi romandaki anlatıcı kutusu: sitenin konuşan tek sesi */
+.caption { display: inline-block; background: var(--caption); border: 2px solid var(--ink); padding: 8px 14px; }
+
+/* Kitaplık */
+#library { max-width: 1240px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 24px 64px; min-height: 100dvh; }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.masthead h1 { font-size: clamp(28px, 5vw, 46px); }
+#key-notice { margin-bottom: 28px; }
+#shelf { list-style: none; padding: 0; display: grid; gap: 32px 24px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+#shelf li { min-width: 0; }
+#shelf button { display: block; width: 100%; height: auto; padding: 0; text-align: left; background: none; border: 0; white-space: normal; }
+.cover { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border: 2px solid var(--ink); background: var(--paper); }
+#shelf button:hover .cover { box-shadow: 6px 6px 0 var(--ink); }
+.name { display: block; margin-top: 10px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.progress { display: block; font-size: 15px; color: var(--muted); }
+.add { display: grid; place-content: center; text-align: center; padding: 16px; border-style: dashed; background: none; }
+.add strong { font: 700 24px/1.15 "Barlow Condensed", Barlow, sans-serif; }
+.add span { margin-top: 6px; font-size: 15px; color: var(--muted); }
+body.dropping .add { background: var(--caption); }
+
+/* Okuyucu */
+#reader { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--stage); }
+.bar { display: flex; align-items: center; gap: 8px; background: var(--sky); padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
+#top-bar { padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 2px solid var(--ink); }
+#bottom-bar { padding-bottom: max(8px, env(safe-area-inset-bottom)); border-top: 2px solid var(--ink); }
+#book-title { flex: 1; min-width: 0; font-size: 22px; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar button { padding: 0 14px; }
+.bar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#prev, #next, #zoom-in, #zoom-out { min-width: 44px; font-size: 22px; padding: 0; }
+#slider { flex: 1; min-width: 60px; accent-color: var(--ink); height: 44px; }
+#counter { min-width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+#stage { flex: 1; min-height: 0; overflow: auto; display: flex; outline: none; overscroll-behavior: contain; }
+#page { position: relative; margin: auto; flex: none; }
+#canvas { display: block; width: 100%; height: 100%; background: var(--paper); }
+#boxes { position: absolute; inset: 0; pointer-events: none; }
+#boxes button { position: absolute; pointer-events: auto; min-height: 0; padding: 0; background: rgb(255 216 74 / .28); border: 2px solid var(--ink); }
+#boxes button:hover { background: rgb(255 216 74 / .5); }
+#status { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); max-width: min(92vw, 620px); display: flex; gap: 14px; align-items: center; z-index: 5; }
+#reader.clean .bar { display: none; }
+#reader.clean #status { bottom: 16px; }
+
+.menu { position: relative; }
+#menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; display: flex; flex-direction: column; background: var(--paper); border: 2px solid var(--ink); }
+#menu button { border: 0; text-align: left; padding: 0 20px; min-height: 48px; }
+#menu button.danger { border-top: 2px solid var(--ink); }
+
+/* Pencereler */
+dialog { margin: auto; padding: 0; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); }
+dialog.wide { width: min(760px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgb(23 35 63 / .6); }
+dialog form { padding: 24px; display: flex; flex-direction: column; }
+dialog h2 { font-size: 28px; margin-bottom: 14px; }
+dialog label { font-weight: 700; margin-top: 16px; }
+dialog h2 + label { margin-top: 0; }
+.hint { font-size: 15px; color: var(--muted); }
+dialog input, dialog textarea, dialog select { width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); }
+dialog textarea { min-height: 78px; line-height: 1.4; resize: vertical; }
+dialog textarea.tall { min-height: 124px; }
+dialog input + .hint { margin-top: 6px; }
+details { margin-top: 18px; }
+summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+.original { padding-left: 12px; border-left: 4px solid var(--caption); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+.actions > :first-child:nth-last-child(3) { margin-right: auto; }
+#ask-text { white-space: pre-line; }
+
+#busy { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgb(23 35 63 / .55); }
+
+@media (max-width: 700px) {
+  #top-bar { flex-wrap: wrap; }
+  #book-title { flex-basis: 45%; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  #library { padding-left: 16px; padding-right: 16px; }
+  #shelf { gap: 24px 16px; grid-template-columns: repeat(2, 1fr); }
+  .bar { gap: 6px; }
+  .bar button { padding: 0 10px; font-size: 15px; }
+  #fit { display: none; }
+  .actions > button { flex: 1; }
+}
