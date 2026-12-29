@@ -106,11 +106,17 @@ button:disabled { opacity: .35; cursor: default; }
 body.dropping .add { background: var(--yellow); outline: 4px dashed var(--ink); outline-offset: 4px; }
 
 /* Rehber: her dönem bir kare */
+.heading-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin: 64px 0 22px; }
+.heading-row .heading { margin: 0; }
+#guide-tabs { display: flex; }
+#guide-tabs button { min-width: 116px; min-height: 48px; border-width: 3px; font: italic 800 25px/1 var(--display); }
+#guide-tabs button + button { border-left: 0; }
+#guide-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 #eras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 12px; }
-.era { border: 3px solid var(--ink); display: flex; flex-direction: column; }
+.era { border: 3px solid var(--ink); display: flex; flex-direction: column; background: radial-gradient(circle, var(--rule) 28%, transparent 30%) 0 0 / 11px 11px; }
 .era header { padding: 20px 22px 22px; background: var(--dots), var(--era); color: var(--paper); border-bottom: 3px solid var(--ink); }
 .era h3 { font-size: clamp(27px, 3vw, 36px); margin-top: 4px; }
-.era ol { list-style: none; padding: 0; }
+.era ol { list-style: none; padding: 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
 .era li + li { border-top: 1px solid var(--rule); }
 .era label { display: grid; grid-template-columns: 40px 1fr 28px; gap: 14px; align-items: center; min-height: 60px; padding: 9px 20px 9px 16px; cursor: pointer; }
 .era label:hover { background: #f5f5f9; }
@@ -201,7 +207,8 @@ summary { font-weight: 700; cursor: pointer; min-height: 32px; }
   .masthead h1 { font-size: 30px; }
   .masthead nav { gap: 18px; width: 100%; }
   .masthead nav button { margin-left: auto; }
-  .heading { margin-top: 48px; }
+  .heading, .heading-row { margin-top: 48px; }
+  .heading-row .heading { margin-top: 0; }
   #shelf { gap: 26px 16px; grid-template-columns: repeat(2, 1fr); }
   .era label { padding-right: 14px; padding-left: 8px; gap: 12px; }
   .bar > button, .menu > button { padding: 0 8px; }

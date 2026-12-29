@@ -1,5 +1,5 @@
 // Siteyi internetsiz de açar. Gemini istekleri buradan geçmez.
-const CACHE = "cizgi-roman-4";
+const CACHE = "cizgi-roman-5";
 const FILES = [
   "./", "index.html", "rehber.html", "rehber.js", "style.css", "manifest.webmanifest", "ikon.png",
   "app.js", "books.js", "db.js", "draw.js", "gemini.js", "story.js", "rar-worker.js",

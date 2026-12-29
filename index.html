@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="ikon.png">
   <link rel="apple-touch-icon" href="ikon.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <svg hidden>
@@ -70,7 +70,13 @@
     </section>
 
     <section id="rehber">
-      <h2 class="heading">Marvel okuma rehberi</h2>
+      <div class="heading-row">
+        <h2 class="heading">Okuma rehberi</h2>
+        <div id="guide-tabs" role="group" aria-label="Yayınevi">
+          <button data-guide="marvel" aria-pressed="true">Marvel</button>
+          <button data-guide="dc" aria-pressed="false">DC</button>
+        </div>
+      </div>
       <div id="eras"></div>
     </section>
   </main>
@@ -192,7 +198,7 @@
   </dialog>
 
   <div id="busy" hidden role="status"><p class="caption" id="busy-text"></p></div>
-  <script type="module" src="rehber.js?v=4"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="rehber.js?v=5"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>
